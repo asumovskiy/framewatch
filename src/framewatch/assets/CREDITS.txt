@@ -1,0 +1,9 @@
+roundabout.mp4
+
+Source: Roundabout 14 61.webm, Wikideas1, 8 September 2023
+https://commons.wikimedia.org/wiki/File:Roundabout_14_61.webm
+CC0 1.0 Universal: https://creativecommons.org/publicdomain/zero/1.0/
+
+The silent footage shows a roundabout in La Crosse, Wisconsin.
+FrameWatch uses a cropped, resized and re-encoded excerpt. The blur, freeze,
+dark frames and overexposure were introduced for the demo. See tools/make_demo.py.

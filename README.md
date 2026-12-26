@@ -1,37 +1,39 @@
 # FrameWatch
 
-FrameWatch finds sections of a recording worth reviewing: frozen video, lost focus and extreme changes in exposure. Open a local file, pick an event and replay the surrounding seconds. The desktop app and command line use the same detector.
+[Детектор на Python](src/framewatch/detection.py) · [Контрольный ролик](src/framewatch/assets/roundabout.mp4) · [Тесты](https://github.com/asumovskiy/framewatch/actions/workflows/tests.yml) · [English](README.en.md)
 
-![FrameWatch showing a traffic recording with four events and a motion graph](docs/main.png)
+Видеозапись длится час, а камера зависала всего на несколько секунд. FrameWatch находит участки с неподвижным кадром, потерей резкости, недосветом или пересветом. Выберите событие, посмотрите несколько секунд до и после него и сравните кадры. В настольном приложении и командной строке работает один детектор на Python, PyAV и OpenCV.
 
-## Try it
+![FrameWatch: четыре события на записи перекрёстка и график движения](docs/main.png)
 
-Use Python 3.10 or newer in a virtual environment. From the repository root:
+## Посмотреть первый сбой
+
+Нужен Python 3.10 или новее. В активированном виртуальном окружении из корня проекта:
 
 ```sh
 python -m pip install ".[desktop]"
 python -m framewatch
 ```
 
-The app opens a 32-second silent clip. Choose the first event, **Размытие**, then click **Сравнить** or press **C**. Drag the divider to compare a frame from half a second before the incident with one from its midpoint. Press **L** to loop the segment with a little context on either side.
+Откроется 32-секундная запись без звука. Выберите **Размытие** и нажмите **Сравнить** или клавишу `C`. Слева и справа от разделителя видны кадр за полсекунды до события и кадр из его середины. Передвиньте разделитель, чтобы сравнить одну область. Клавиша `L` зациклит событие с небольшим запасом по краям.
 
-![Comparison of a clear frame and one from the blurred interval](docs/compare.png)
+![Сравнение чёткого и размытого кадров с подвижным разделителем](docs/compare.png)
 
-The UI is in Russian. Drop a recording into the window, use **Ctrl+O**, or run `python -m framewatch recording.mp4`. Open the sliders in the toolbar to change detection thresholds without decoding the file again. **F1** opens the help and lets you reload the demo.
+Перетащите свою запись в окно, нажмите `Ctrl+O` или выполните `python -m framewatch recording.mp4`. Ползунки на панели меняют пороги обнаружения без повторного декодирования. Клавиша `F1` открывает справку и позволяет вернуть пример.
 
-| Control | Function |
+| Управление | Действие |
 | --- | --- |
-| Space, Left, Right | Play or pause, previous or next frame |
-| F, Esc | Toggle full screen, leave the current mode |
-| C, L | Compare, loop the current event |
-| Ctrl+S | Save the current preview frame as PNG, without overlays |
-| Ctrl+E | Export all events, regardless of the list filter |
+| Пробел, ←, → | Воспроизведение, пауза и переход по кадрам |
+| `F`, `Esc` | Полноэкранный просмотр и выход из текущего режима |
+| `C`, `L` | Сравнение кадров и повтор фрагмента |
+| `Ctrl+S` | Сохранение текущего кадра в PNG без элементов интерфейса |
+| `Ctrl+E` | Экспорт всех событий независимо от фильтра списка |
 
-The graph shows motion, brightness or sharpness. Hover for measured values and drag to seek. Motion and sharpness peaks are clipped on the graph to keep smaller changes visible. The percentage in the sidebar is the share of playback time outside flagged intervals.
+На графике можно выбрать движение, яркость или резкость. Наведите указатель, чтобы узнать точное значение, и потяните для перемотки. Пики движения и резкости на графике ограничены, чтобы оставались видны небольшие изменения. Процент в боковой панели показывает, какая доля времени осталась за пределами отмеченных интервалов.
 
-## Command line
+## Консоль и отчёты
 
-For a headless installation, use `python -m pip install .`. Run these examples from an activated environment:
+Для работы без Qt достаточно `python -m pip install .`. Из активированного окружения:
 
 ```sh
 framewatch --demo
@@ -40,41 +42,41 @@ framewatch recording.mkv --dark 12 --bright 245 -o events.csv
 framewatch recording.webm -o events.json
 ```
 
-Omit `-o` for JSON on standard output. Existing files are never overwritten. Reports omit the source filename, path and frames. HTML is standalone and printable. A separately saved PNG can contain sensitive details from the video.
+Без `-o` команда печатает JSON. Для экспорта нужен новый путь. [Отчёты](src/framewatch/report.py) не содержат имени исходного файла, пути и кадров. HTML можно открыть без сети и распечатать. В отдельно сохранённом PNG остаются все видимые детали записи.
 
-## Detection
+## Как вычисляются события
 
-PyAV decodes the first video track and keeps presentation timestamps for frame stepping and variable frame rates. At up to eight samples per second, FrameWatch measures a grayscale image with the long edge capped at 384 pixels. OpenCV computes the following signals:
+[Декодер PyAV](src/framewatch/media.py) читает первую видеодорожку и сохраняет временные метки показа кадров. Это позволяет перемещаться по записям с переменной частотой кадров. До восьми раз в секунду детектор получает изображение в градациях серого с длинной стороной до 384 пикселей. OpenCV вычисляет четыре признака:
 
-| Rule | Default condition |
+| Событие | Условие по умолчанию |
 | --- | --- |
-| Dark | Mean brightness ≤ 18 on a 0 to 255 scale |
-| Overexposure | Mean brightness ≥ 238 |
-| Blur | Variance of the Laplacian below 25 |
-| Freeze | At most 0.02% of pixels change by more than five levels and the mean absolute difference is ≤ 0.65 |
+| Тёмный кадр | Средняя яркость ≤ 18 по шкале 0–255 |
+| Пересвет | Средняя яркость ≥ 238 |
+| Размытие | Дисперсия лапласиана меньше 25 |
+| Зависание | Не более 0,02% пикселей изменились больше чем на пять уровней, средняя абсолютная разность ≤ 0,65 |
 
-Exposure takes priority over blur, then freeze. This keeps a black interval from generating three simultaneous alerts. Consecutive matches lasting at least 0.75 seconds become events. Times are relative to the first decoded frame. The end timestamp is exclusive.
+Сначала проверяется экспозиция, затем резкость, затем движение. Поэтому чёрный экран даёт одно событие. Последовательные совпадения длиной от 0,75 с формируют интервал `[начало, конец)`. Время отсчитывается от первого декодированного кадра.
 
-These thresholds are starting points. A blank wall can look out of focus, a motionless scene can resemble a frozen frame, and a night scene may be intentionally dark. Short glitches between samples may be missed. Review the footage before drawing conclusions about a camera.
+Пороговые значения стоит подобрать под камеру. Гладкая стена может выглядеть размытой, статичная сцена — зависшей, а ночь бывает тёмной по замыслу. Короткий дефект между двумя измерениями может остаться незамеченным. Пересмотрите отмеченные фрагменты перед выводами о состоянии камеры.
 
-### Supported input
+### Ограничения
 
-Local MP4, M4V, MOV, WebM, MKV and AVI files with video timestamps. Codec support depends on the installed PyAV build. The declared frame area is limited to 4096 × 2304 pixels. The preview is silent and scaled to a maximum long edge of 1600 pixels. Full analysis decodes the recording once. Measurement history and timestamps grow with duration; full frames are decoded on demand.
+Поддерживаются локальные MP4, M4V, MOV, WebM, MKV и AVI с временными метками. Набор кодеков зависит от сборки PyAV. Лимит заявленной площади кадра — 4096 × 2304 пикселей. Предпросмотр без звука, длинная сторона до 1600 пикселей. Анализ декодирует запись за один проход. Размер истории измерений и списка временных меток растёт с длительностью. Полноразмерные кадры считываются по запросу.
 
-## Reference clip
+## Контрольный пример
 
-The included [demo](src/framewatch/assets/roundabout.mp4) uses a crop of [Roundabout 14 61](https://commons.wikimedia.org/wiki/File:Roundabout_14_61.webm) by Wikideas1 ([CC0](https://creativecommons.org/publicdomain/zero/1.0/)). `tools/make_demo.py` adds four known intervals. The detector receives only the finished video. The integration test checks the boundaries within one sampling interval.
+Основой послужил фрагмент [Roundabout 14 61](https://commons.wikimedia.org/wiki/File:Roundabout_14_61.webm) автора Wikideas1 ([CC0](https://creativecommons.org/publicdomain/zero/1.0/)). Скрипт [make_demo.py](tools/make_demo.py) добавляет четыре известных дефекта. Детектор работает только с готовой записью. [Интеграционный тест](tests/test_media.py) сверяет границы с допуском в один интервал выборки.
 
-| Start | End | Inserted change |
+| Начало | Конец | Что добавлено |
 | ---: | ---: | --- |
-| 4.00 s | 6.75 s | Gaussian blur |
-| 10.00 s | 13.00 s | Repeated frame |
-| 17.50 s | 19.75 s | Near-black image |
-| 24.25 s | 26.75 s | Washed-out highlights |
+| 4,00 с | 6,75 с | Гауссово размытие |
+| 10,00 с | 13,00 с | Повтор одного кадра |
+| 17,50 с | 19,75 с | Почти чёрное изображение |
+| 24,25 с | 26,75 с | Пересвеченные светлые области |
 
-To regenerate the clip, download the original WebM linked above and run `python tools/make_demo.py "Roundabout 14 61.webm"`. Encoding requires a PyAV build with libx264. The demo tests timing and basic classification on a controlled example. Accuracy across different cameras has not been measured.
+Для воспроизведения примера скачайте исходный WebM по ссылке выше и выполните `python tools/make_demo.py "Roundabout 14 61.webm"`. Для кодирования нужна сборка PyAV с libx264. Этот тест проверяет классификацию и временные границы в заданных условиях. Точность на разных моделях камер отдельно не измерялась.
 
-## Development
+## Разработка
 
 ```sh
 python -m pip install -e ".[desktop,dev]"
@@ -83,4 +85,4 @@ ruff check .
 ruff format --check .
 ```
 
-On Windows, `python tools/build_windows.py` creates an unsigned local build in `dist/FrameWatch/`. Run `FrameWatch.exe` alongside its `_internal` folder. Review the licenses of Qt, PyQt6, FFmpeg and other dependencies before redistributing binaries.
+В Windows команда `python tools/build_windows.py` создаёт локальную сборку в `dist/FrameWatch/`. Запускайте `FrameWatch.exe` вместе с каталогом `_internal`. Сборка без цифровой подписи. Перед распространением проверьте условия лицензий Qt, PyQt6, FFmpeg и других зависимостей.

@@ -16,6 +16,7 @@ from PyQt6.QtWidgets import (
 from ..detection import DEFAULTS, Settings
 from ..media import Video
 from ..report import save_report
+from ..review import save_review
 from .widgets import button, label, row
 
 
@@ -92,7 +93,8 @@ class Preferences(QDialog):
 
 
 def export_dialog(parent, video: Video, settings: Settings):
-    filters = "Отчёт HTML (*.html);;Таблица CSV (*.csv);;Данные JSON (*.json)"
+    review = "Интерактивный разбор (*.html)"
+    filters = f"Отчёт HTML (*.html);;{review};;Таблица CSV (*.csv);;Данные JSON (*.json)"
     filename, choice = QFileDialog.getSaveFileName(
         parent,
         "Сохранить отчёт без кадров и имени видео",
@@ -106,7 +108,10 @@ def export_dialog(parent, video: Video, settings: Settings):
     if not path.suffix:
         path = path.with_suffix(choice.split("*")[-1].rstrip(")"))
     try:
-        save_report(path, video, settings)
+        if choice == review:
+            save_review(path, video, settings)
+        else:
+            save_report(path, video, settings)
     except FileExistsError:
         QMessageBox.warning(parent, "Файл уже существует", "Укажите новое имя для отчёта.")
     except (OSError, ValueError) as exc:
@@ -115,7 +120,10 @@ def export_dialog(parent, video: Video, settings: Settings):
         message = QMessageBox(parent)
         message.setWindowTitle("Отчёт сохранён")
         message.setText("Отчёт готов")
-        message.setInformativeText(str(path))
+        text = str(path)
+        if choice == review:
+            text += "\n\nОткройте HTML в браузере. Для сравнения кадров подключите исходную запись."
+        message.setInformativeText(text)
         reveal = message.addButton("Открыть папку", QMessageBox.ButtonRole.ActionRole)
         message.addButton("Готово", QMessageBox.ButtonRole.AcceptRole)
         message.exec()

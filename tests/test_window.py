@@ -148,6 +148,22 @@ def test_snapshot_and_export(window, tmp_path, monkeypatch):
     assert len(json.loads(report.with_suffix(".json").read_bytes())["events"]) == 4
 
 
+def test_export_interactive_review_from_qt(window, tmp_path, monkeypatch):
+    name = tmp_path / "разбор"
+
+    def interactive(*args, **kwargs):
+        selected = next(f for f in args[3].split(";;") if f.startswith("Интерактивный"))
+        return str(name), selected
+
+    monkeypatch.setattr(QFileDialog, "getSaveFileName", interactive)
+    monkeypatch.setattr(QMessageBox, "exec", lambda self: 0)
+    window.export_button.click()
+    result = name.with_suffix(".html").read_text(encoding="utf8")
+    assert 'data-demo="false"' in result
+    assert '"format":"framewatch-review/1"' in result
+    assert DEMO.name not in result
+
+
 def test_cancel_and_reject_file_keep_active_video(window, tmp_path, monkeypatch):
     old = window.video
     window.load(DEMO)

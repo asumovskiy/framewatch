@@ -43,9 +43,9 @@ def _rows(events: list[Event]):
         }
 
 
-def json_report(video: Video, settings: Settings = DEFAULTS) -> str:
+def report_data(video: Video, settings: Settings = DEFAULTS) -> dict:
     events = video.events(settings)
-    data = {
+    return {
         "duration_s": round(video.duration, 6),
         "width": video.width,
         "height": video.height,
@@ -57,7 +57,10 @@ def json_report(video: Video, settings: Settings = DEFAULTS) -> str:
         "unflagged_s": round(normal_time(video, events), 6),
         "events": list(_rows(events)),
     }
-    return json.dumps(data, indent=2) + "\n"
+
+
+def json_report(video: Video, settings: Settings = DEFAULTS) -> str:
+    return json.dumps(report_data(video, settings), indent=2) + "\n"
 
 
 def _csv(events: list[Event]) -> str:

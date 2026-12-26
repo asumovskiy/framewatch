@@ -1,0 +1,300 @@
+<!doctype html>
+<html lang="ru" data-demo="__DEMO__">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; base-uri 'none'; form-action 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data: __MEDIA__; media-src blob: __MEDIA__"
+    />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#111315" />
+    <meta name="referrer" content="no-referrer" />
+    <title>FrameWatch — разбор видеозаписи</title>
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2356e8c2'/%3E%3Cpath d='m12 8 12 8-12 8z' fill='%23111315'/%3E%3C/svg%3E"
+    />
+    <style>
+      __CSS__
+    </style>
+  </head>
+  <body>
+    <svg hidden aria-hidden="true" width="0" height="0" xmlns="http://www.w3.org/2000/svg">
+      <symbol id="i-logo" viewBox="0 0 32 32">
+        <rect width="32" height="32" rx="7" fill="currentColor" stroke="none" />
+        <path stroke="#101916" stroke-width="2.2" d="M12 7H7v5m13-5h5v5M7 20v5h5m8 0h5v-5" />
+        <path fill="#101916" stroke="none" d="m13 10 9 6-9 6z" />
+      </symbol>
+      <symbol id="i-save" viewBox="0 0 24 24">
+        <path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5" />
+      </symbol>
+      <symbol id="i-help" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="9" />
+        <path d="M9 9a3 3 0 1 1 4 2.8c-.8.3-1 .8-1 1.8M12 17v.1" />
+      </symbol>
+      <symbol id="i-play" viewBox="0 0 24 24">
+        <path
+          d="M6 4.6c0-1.2 1-1.8 2-1.2l12 7.4c.9.6.9 1.8 0 2.4L8 20.6c-1 .6-2 0-2-1.2z"
+          stroke="none"
+          fill="currentColor"
+        />
+      </symbol>
+      <symbol id="i-pause" viewBox="0 0 24 24">
+        <path d="M6 4v16M17 4v16" stroke-width="4.5" stroke-linecap="butt" />
+      </symbol>
+      <symbol id="i-loop" viewBox="0 0 24 24">
+        <path d="M20 11V9a3 3 0 0 0-3-3H4m3-3L4 6l3 3M4 13v2a3 3 0 0 0 3 3h13m-3-3 3 3-3 3" />
+      </symbol>
+      <symbol id="i-split" viewBox="0 0 24 24"><path d="M12 2v20M8 5H3v14h5m8 0h5V5h-5" /></symbol>
+      <symbol id="i-open" viewBox="0 0 24 24">
+        <path d="M3 19V5h6l3 3h8v3M3 19l3-8h16l-3 8z" />
+      </symbol>
+      <symbol id="i-full" viewBox="0 0 24 24">
+        <path d="M3 9V4h6m6 0h6v5M3 15v5h6m6 0h6v-5" />
+      </symbol>
+      <symbol id="i-check" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6" /></symbol>
+      <symbol id="i-x" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18" /></symbol>
+      <symbol id="i-grip" viewBox="0 0 24 24"><path d="m8 8-4 4 4 4m8-8 4 4-4 4" /></symbol>
+      <symbol id="i-plot" viewBox="0 0 24 24"><path d="M2 12h4l3-8 5 16 3-8h5" /></symbol>
+      <symbol id="i-print" viewBox="0 0 24 24">
+        <path d="M6 8V3h12v5M6 17H3V8h18v9h-3m-12-4h12v8H6zM17 11h1" />
+      </symbol>
+      <symbol id="i-arrow" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6" /></symbol>
+    </svg>
+
+    <noscript
+      >Для интерактивного разбора нужен JavaScript. Обычный отчёт HTML работает без него.</noscript
+    >
+    <header>
+      <div class="bar wrap">
+        <h1>
+          <svg aria-hidden="true"><use href="#i-logo" /></svg>FrameWatch
+        </h1>
+        <span class="demo-only badge">Демо</span>
+        <div class="metadata">
+          <b id="recording"></b>
+          <span id="specs"></span>
+        </div>
+        <div class="actions">
+          <button id="help" aria-label="Справка" title="Как проверить запись">
+            <svg aria-hidden="true"><use href="#i-help" /></svg>
+          </button>
+          <button id="report" class="primary" aria-haspopup="dialog">
+            <svg aria-hidden="true"><use href="#i-save" /></svg>Отчёт
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="wrap">
+      <section class="monitor" aria-label="Просмотр записи">
+        <div id="screen">
+          <video
+            id="video"
+            playsinline
+            muted
+            preload="none"
+            aria-label="Запись без звука"
+            hidden
+          ></video>
+          <div id="compare" hidden>
+            <canvas id="during" aria-label="Кадр в середине события"></canvas>
+            <canvas id="before" aria-label="Кадр за полсекунды до события"></canvas>
+            <span class="stamp"><b>До</b> <span id="left-time"></span></span>
+            <span class="stamp right"><b id="kind"></b> <span id="right-time"></span></span>
+            <div class="grip">
+              <svg aria-hidden="true"><use href="#i-grip" /></svg>
+            </div>
+            <input
+              id="split"
+              type="range"
+              min="0"
+              max="100"
+              value="50"
+              aria-label="Доля кадра до события"
+            />
+          </div>
+          <div id="placeholder" hidden>
+            <svg aria-hidden="true"><use href="#i-logo" /></svg>
+            <h2>Отчёт без кадров</h2>
+            <p>
+              Подключите исходную запись для просмотра и сравнения. Видео останется на этом
+              устройстве.
+            </p>
+            <button class="primary" id="attach">
+              <svg aria-hidden="true"><use href="#i-open" /></svg>Выбрать видео
+            </button>
+          </div>
+          <span id="loading" role="status" hidden>Загрузка…</span>
+        </div>
+        <div class="transport">
+          <button id="play" aria-label="Воспроизвести" title="Воспроизвести (Пробел)">
+            <svg aria-hidden="true"><use href="#i-play" /></svg>
+          </button>
+          <button
+            id="loop"
+            aria-pressed="false"
+            title="Повторить событие с контекстом (L)"
+            aria-label="Повторять событие"
+          >
+            <svg aria-hidden="true"><use href="#i-loop" /></svg>
+          </button>
+          <div class="clock"><span id="elapsed"></span><span id="length"></span></div>
+          <button
+            id="toggle"
+            aria-label="Сравнение кадров"
+            aria-pressed="false"
+            title="Сравнить кадры (C)"
+          >
+            <svg aria-hidden="true"><use href="#i-split" /></svg><span>Сравнение</span>
+          </button>
+          <select id="speed" aria-label="Скорость воспроизведения" title="Скорость воспроизведения">
+            <option value="0.5">0,5×</option>
+            <option selected value="1">1×</option>
+            <option value="1.5">1,5×</option>
+            <option value="2">2×</option>
+          </select>
+          <button id="full" aria-label="Во весь экран" title="Во весь экран (F)">
+            <svg aria-hidden="true"><use href="#i-full" /></svg>
+          </button>
+        </div>
+      </section>
+
+      <section class="queue" aria-labelledby="heading">
+        <div class="queue-head">
+          <h2 id="heading">События</h2>
+          <div id="progress" role="status"></div>
+        </div>
+        <div class="progress-track"><div id="bar"></div></div>
+        <div id="events"></div>
+        <div id="empty" hidden>При этих порогах событий нет. Проверьте запись на графике.</div>
+        <div class="inspector" id="inspector">
+          <div class="caption"><span id="reason"></span><span id="observed"></span></div>
+          <p id="evidence"></p>
+          <div class="decide">
+            <button id="confirmed" aria-pressed="false" title="Подтвердить сбой (1)">
+              <svg aria-hidden="true"><use href="#i-check" /></svg>Сбой
+            </button>
+            <button id="dismissed" aria-pressed="false" title="Снять замечание (2)">
+              <svg aria-hidden="true"><use href="#i-x" /></svg>В норме
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <section class="timeline" aria-label="Временная шкала">
+        <div class="metrics">
+          <svg aria-hidden="true"><use href="#i-plot" /></svg>
+          <button data-metric="1" aria-pressed="true">Резкость</button>
+          <button data-metric="2" aria-pressed="false">Движение</button>
+          <button data-metric="3" aria-pressed="false">Яркость</button>
+          <span id="value"></span>
+          <span id="samples"></span>
+        </div>
+        <div id="track">
+          <div id="strip" class="demo-only"></div>
+          <canvas id="signal" aria-hidden="true"></canvas>
+          <div id="ruler" aria-hidden="true"></div>
+          <div id="needle"></div>
+          <span id="probe" hidden></span>
+          <input
+            type="range"
+            id="scrub"
+            min="0"
+            step="any"
+            value="0"
+            aria-label="Позиция в записи"
+          />
+        </div>
+      </section>
+    </main>
+
+    <footer class="wrap">
+      <span id="description"></span>
+      <button id="detach" hidden>Отключить запись</button>
+      __SOURCE__
+    </footer>
+
+    <dialog id="about" aria-labelledby="about-title">
+      <div class="dialog-head">
+        <h2 id="about-title">Как проверить запись</h2>
+        <button class="close" aria-label="Закрыть справку">
+          <svg aria-hidden="true"><use href="#i-x" /></svg>
+        </button>
+      </div>
+      <p class="demo-only">
+        В ролик о кольцевой развязке добавили четыре сбоя. Детектор на Python, PyAV и OpenCV
+        проанализировал готовую запись. Здесь можно проверить каждое его решение.
+      </p>
+      <p class="local-only">
+        Отчёт содержит измерения и время событий. Сравните кадры, подключив исходное видео с диска.
+        Браузер проверяет размеры и длительность. У разных записей они могут совпадать.
+      </p>
+      <p>
+        Выберите событие. Передвиньте границу между кадрами или включите повтор, чтобы захватить
+        начало и конец сбоя. Время указано от первого кадра, звук отключён.
+      </p>
+      <p>
+        На графике показаны дисперсия лапласиана, доля изменившихся пикселей или средняя яркость.
+        Для движения используется логарифмическая шкала. Пунктир отмечает порог детектора.
+      </p>
+      <p id="thresholds"></p>
+      <p>
+        Отметьте «Сбой» или «В норме». Нажмите повторно, чтобы убрать отметку. Перед закрытием
+        сохраните JSON через меню «Отчёт».
+      </p>
+      <dl>
+        <dt>Пробел</dt>
+        <dd>Пуск и пауза</dd>
+        <dt>← →</dt>
+        <dd>Перейти на интервал выборки</dd>
+        <dt>C / L / F</dt>
+        <dd>Сравнение, повтор, весь экран</dd>
+        <dt>J / K</dt>
+        <dd>Назад и вперёд по событиям</dd>
+        <dt>1 / 2</dt>
+        <dd>Сбой / В норме</dd>
+      </dl>
+    </dialog>
+
+    <dialog id="exports" aria-labelledby="export-title">
+      <div class="dialog-head">
+        <h2 id="export-title">Отчёт о проверке</h2>
+        <button class="close" aria-label="Закрыть меню отчёта">
+          <svg aria-hidden="true"><use href="#i-x" /></svg>
+        </button>
+      </div>
+      <p id="totals"></p>
+      <button class="option" id="json">
+        <svg aria-hidden="true"><use href="#i-save" /></svg
+        ><span>Сохранить отметки<small>JSON для продолжения проверки и CLI</small></span>
+      </button>
+      <button class="option" id="import">
+        <svg aria-hidden="true"><use href="#i-open" /></svg
+        ><span>Загрузить отметки<small>Заменить текущие отметки из JSON</small></span>
+      </button>
+      <button class="option" id="csv">
+        <svg aria-hidden="true"><use href="#i-save" /></svg
+        ><span>Скачать таблицу<small>CSV со временем событий и решениями</small></span>
+      </button>
+      <button class="option" id="print">
+        <svg aria-hidden="true"><use href="#i-print" /></svg
+        ><span>Распечатать или сохранить PDF</span>
+      </button>
+      <p>
+        Отметки хранятся до закрытия вкладки. В экспорт не входят кадры, название и путь к записи.
+      </p>
+      <p id="bad-file" role="alert" hidden></p>
+    </dialog>
+    <input id="video-file" type="file" accept="video/*" hidden />
+    <input id="marks-file" type="file" accept=".json,application/json" hidden />
+    <div id="notice" role="status" hidden></div>
+    <article id="paper"></article>
+    <script id="data" type="application/json">
+      __DATA__
+    </script>
+    <script>
+      __JS__
+    </script>
+  </body>
+</html>

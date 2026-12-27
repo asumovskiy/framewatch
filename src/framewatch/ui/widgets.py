@@ -7,10 +7,9 @@ from PyQt6.QtWidgets import QFrame, QHBoxLayout, QLabel, QPushButton
 
 from .. import ASSETS
 
-ACCENT = "#4be5c2"
-SECONDARY = "#a5afbe"
-WHITE = "#eef3f9"
-INK = "#08211f"
+ACCENT = "#edbd75"
+SECONDARY = "#b8b8b8"
+WHITE = "#f3f2eb"
 
 _SHAPES = {
     "folder": "M3 18V6a2 2 0 0 1 2-2h5l2 3h7a2 2 0 0 1 2 2v1M3 20l3-9h16l-3 9Z",
@@ -96,11 +95,10 @@ def button(name: str, text: str, action=None, *, style: str = "", tip: str = "",
     btn.setObjectName(style or ("outline" if text else "flat"))
     btn.setCursor(Qt.CursorShape.PointingHandCursor)
     if name:
-        color = INK if style in ("primary", "play") else WHITE
-        btn.setIcon(icon(name, color))
+        btn.setIcon(icon(name, WHITE))
         btn.setIconSize(QSize(size, size))
     if not text:
-        width = 42 if style == "play" else 34
+        width = 36 if style == "play" else 32
         btn.setFixedSize(width, width)
     if tip:
         btn.setToolTip(tip)

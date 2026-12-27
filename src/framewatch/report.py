@@ -14,10 +14,10 @@ LABELS = {
     Kind.BRIGHT: "Пересвет",
 }
 COLORS = {
-    Kind.BLUR: "#f7b85b",
-    Kind.FREEZE: "#aa96ff",
-    Kind.DARK: "#ff797b",
-    Kind.BRIGHT: "#61baff",
+    Kind.BLUR: "#dcb06e",
+    Kind.FREEZE: "#b1a0ce",
+    Kind.DARK: "#de8b7b",
+    Kind.BRIGHT: "#8aafca",
 }
 
 
@@ -90,8 +90,8 @@ def _html(video: Video, settings: Settings) -> str:
 <title>FrameWatch · Анализ записи</title>
 <style>
 body{{max-width:880px;margin:6vh auto;padding:0 4vw;color:#202731;font:16px/1.55 system-ui}}
-h1{{margin:18px 0 0;font-size:30px}}b{{color:#007866}}p{{color:#505c69}}
-div{{position:relative;background:#9fe4d5;height:18px;border-radius:6px;overflow:hidden}}
+h1{{margin:18px 0 0;font-size:30px}}b{{color:#384955}}p{{color:#505c69}}
+div{{position:relative;background:#dbe0e2;height:18px;overflow:hidden}}
 span{{position:absolute;height:100%}}table{{width:100%;text-align:left;border-collapse:collapse}}
 td,th{{padding:10px 0;border-bottom:1px solid #dde2e7;font-variant-numeric:tabular-nums}}
 small{{display:block;margin-top:26px;color:#505c69}}@media print{{*{{print-color-adjust:exact}}}}

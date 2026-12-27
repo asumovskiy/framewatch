@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "framewatch"
-version = "0.2.0"
+version = "0.2.1"
 description = "Поиск и ручная проверка зависаний, размытия и ошибок экспозиции в видео"
 readme = "README.md"
 requires-python = ">=3.10"

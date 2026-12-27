@@ -96,7 +96,7 @@ class Plot {
       label.style.left = `${100 * ratio}%`;
       label.style.transform = `translateX(-${i === 0 ? 0 : i === divisions ? 100 : 50}%)`;
       ruler.append(label);
-      ctx.fillStyle = "#343a40";
+      ctx.fillStyle = "#404040";
       ctx.fillRect(w * ratio, 0, 1, h);
     }
     events.forEach((event, i) => {
@@ -117,8 +117,8 @@ class Plot {
       ctx.stroke();
     }
     ctx.setLineDash([]);
-    ctx.lineWidth = 1.65;
-    ctx.strokeStyle = "#64e8c6";
+    ctx.lineWidth = 1.45;
+    ctx.strokeStyle = "#bdcdd5";
     ctx.beginPath();
     let previous = null;
     for (const p of points) {

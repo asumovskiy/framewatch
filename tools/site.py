@@ -17,7 +17,7 @@ from framewatch.review import render, review_data
 
 ROOT = Path(__file__).resolve().parents[1]
 SITE = ROOT / "build/pages"
-ZIP = ROOT / "dist/FrameWatch-0.2.0-demo.zip"
+ZIP = ROOT / "dist/FrameWatch-0.2.1-demo.zip"
 FRAMES = 24
 
 

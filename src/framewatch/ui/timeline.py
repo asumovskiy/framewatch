@@ -5,7 +5,6 @@ from PyQt6.QtCore import QPointF, QRectF, Qt, pyqtSignal
 from PyQt6.QtGui import (
     QColor,
     QFont,
-    QLinearGradient,
     QPainter,
     QPainterPath,
     QPen,
@@ -17,7 +16,7 @@ from PyQt6.QtWidgets import QFrame, QMenu, QVBoxLayout, QWidget
 from ..detection import Event, Reading
 from ..media import Video
 from ..report import COLORS, LABELS, format_time
-from .widgets import ACCENT, SECONDARY, button, decimal, glyph, icon, label, row
+from .widgets import ACCENT, SECONDARY, button, decimal, icon, label, row
 
 METRICS = {"change": "Движение", "light": "Яркость", "sharpness": "Резкость"}
 
@@ -108,11 +107,8 @@ class Graph(QWidget):
         fill = QPainterPath(curve)
         fill.lineTo(self.width() - 6, bottom)
         fill.lineTo(6, bottom)
-        gradient = QLinearGradient(0, top, 0, bottom)
-        gradient.setColorAt(0, QColor(58, 223, 193, 84))
-        gradient.setColorAt(1, QColor(58, 223, 193, 9))
-        painter.fillPath(fill, gradient)
-        painter.strokePath(curve, QPen(QColor(ACCENT), 1.65))
+        painter.fillPath(fill, QColor(191, 204, 212, 25))
+        painter.strokePath(curve, QPen(QColor("#bdcdd5"), 1.45))
 
     def _render(self):
         scale = self.devicePixelRatioF()
@@ -134,12 +130,12 @@ class Graph(QWidget):
             for i in range(1, int(duration / step) + 1)
             if i * step < duration - step * 0.55
         ]
-        painter.setPen(QPen(QColor("#303741"), 1, Qt.PenStyle.DotLine))
+        painter.setPen(QPen(QColor("#444444"), 1, Qt.PenStyle.DotLine))
         for y in (top, (top + bottom) / 2, bottom):
             painter.drawLine(6, int(y), self.width() - 6, int(y))
         for tick in [0, *ticks, duration]:
             x = self._x(tick)
-            painter.setPen(QColor("#2d343e"))
+            painter.setPen(QColor("#383838"))
             painter.drawLine(QPointF(x, top), QPointF(x, bottom + 11))
             text = format_time(tick)
             if step >= 1:
@@ -157,7 +153,7 @@ class Graph(QWidget):
             color.setAlpha(255)
             painter.setPen(Qt.PenStyle.NoPen)
             painter.setBrush(color)
-            painter.drawRoundedRect(QRectF(start, bottom + 3, width, 6), 2.5, 2.5)
+            painter.drawRect(QRectF(start, bottom + 3, width, 5))
         self._draw_trace(painter, top, bottom)
         painter.end()
         return image
@@ -171,9 +167,9 @@ class Graph(QWidget):
         painter.setRenderHint(QPainter.RenderHint.Antialiasing)
         painter.drawPixmap(0, 0, self._cache)
         x = self._x(self.seconds)
-        painter.setPen(QPen(QColor("#f3fbff"), 2))
+        painter.setPen(QPen(QColor(ACCENT), 2))
         painter.drawLine(QPointF(x, 3), QPointF(x, self.height() - 21))
-        painter.setBrush(QColor("#f3fbff"))
+        painter.setBrush(QColor(ACCENT))
         painter.setPen(Qt.PenStyle.NoPen)
         painter.drawPolygon(
             QPolygonF(
@@ -201,8 +197,8 @@ class Graph(QWidget):
         painter.drawLine(QPointF(x, 3), QPointF(x, self.height() - 22))
         width = painter.fontMetrics().horizontalAdvance(text) + 26
         rect = QRectF(max(1, min(x - width / 2, self.width() - width - 1)), 1, width, 30)
-        painter.setPen(QColor("#475360"))
-        painter.setBrush(QColor("#11171f"))
+        painter.setPen(QColor("#565656"))
+        painter.setBrush(QColor("#191919"))
         painter.drawRoundedRect(rect, 7, 7)
         painter.setPen(QColor("white"))
         painter.drawText(rect, Qt.AlignmentFlag.AlignCenter, text)
@@ -214,10 +210,9 @@ class Timeline(QFrame):
         self.setObjectName("card")
         self.graph = Graph()
         layout = QVBoxLayout(self)
-        layout.setContentsMargins(19, 10, 19, 13)
+        layout.setContentsMargins(14, 7, 14, 10)
         layout.setSpacing(7)
         controls = row(10)
-        controls.addWidget(glyph("chart", ACCENT, 19))
         controls.addWidget(label("Временная шкала", "heading"))
         controls.addSpacing(8)
         self.metric = button("", "Движение", style="select", tip="Выбрать показатель")
@@ -233,8 +228,8 @@ class Timeline(QFrame):
         controls.addStretch()
         for kind, title in LABELS.items():
             dot = label("")
-            dot.setFixedSize(9, 9)
-            dot.setStyleSheet(f"background: {COLORS[kind]};border-radius:4px")
+            dot.setFixedSize(4, 12)
+            dot.setStyleSheet(f"background: {COLORS[kind]}")
             controls.addSpacing(6)
             controls.addWidget(dot)
             controls.addWidget(label(title, "secondary"))

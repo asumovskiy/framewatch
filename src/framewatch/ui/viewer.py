@@ -1,5 +1,5 @@
 from PyQt6.QtCore import QPointF, QRectF, Qt, pyqtSignal
-from PyQt6.QtGui import QColor, QFont, QImage, QPainter, QPainterPath, QPen
+from PyQt6.QtGui import QColor, QFont, QImage, QPainter, QPen
 from PyQt6.QtWidgets import QSizePolicy, QWidget
 
 from ..detection import Event
@@ -21,7 +21,6 @@ class Viewer(QWidget):
         self.before = QImage()
         self.split = 0.5
         self.event = None
-        self.metadata = ""
 
     def show_frame(self, image: QImage, event: Event | None):
         self.image = image
@@ -71,8 +70,8 @@ class Viewer(QWidget):
         size = painter.fontMetrics().horizontalAdvance(text) + (45 if mark else 24)
         rect = QRectF(self.width() - 16 - size if right else 16, 16, size, 32)
         painter.setPen(Qt.PenStyle.NoPen)
-        painter.setBrush(QColor(8, 14, 21, 208))
-        painter.drawRoundedRect(rect, 8, 8)
+        painter.setBrush(QColor(16, 16, 16, 210))
+        painter.drawRoundedRect(rect, 2, 2)
         if mark:
             icon(mark, color).paint(painter, int(rect.left() + 10), 23, 18, 18)
             rect.adjust(20, 0, 0, 0)
@@ -84,10 +83,7 @@ class Viewer(QWidget):
         painter.setRenderHints(
             QPainter.RenderHint.Antialiasing | QPainter.RenderHint.SmoothPixmapTransform
         )
-        mask = QPainterPath()
-        mask.addRoundedRect(QRectF(self.rect()), 13, 13)
-        painter.setClipPath(mask)
-        painter.fillRect(self.rect(), QColor("#070a0e"))
+        painter.fillRect(self.rect(), QColor("#080808"))
         if self.image.isNull():
             painter.setPen(QColor("#a6b5c1"))
             painter.drawText(
@@ -106,9 +102,6 @@ class Viewer(QWidget):
             if self.event:
                 kind = self.event.kind
                 self._badge(painter, LABELS[kind], mark=kind.value, color=COLORS[kind])
-            else:
-                self._badge(painter, "Без замечаний", mark="check")
-            self._badge(painter, self.metadata, right=True)
             return
 
         x = picture.left() + self.split * picture.width()
@@ -119,7 +112,7 @@ class Viewer(QWidget):
         painter.setPen(QPen(QColor(WHITE), 2))
         painter.drawLine(QPointF(x, picture.top()), QPointF(x, picture.bottom()))
         center = QPointF(x, picture.center().y())
-        painter.setBrush(QColor("#131b23"))
+        painter.setBrush(QColor("#171717"))
         painter.drawEllipse(center, 19, 19)
         icon("left").paint(painter, int(x) - 15, int(center.y()) - 8, 16, 16)
         icon("right").paint(painter, int(x) - 1, int(center.y()) - 8, 16, 16)

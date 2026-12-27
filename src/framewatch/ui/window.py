@@ -67,12 +67,12 @@ class Window(QMainWindow):
         self.rule = divider()
         layout.addWidget(self.rule)
         self.content = QVBoxLayout()
-        self.content.setContentsMargins(24, 21, 24, 21)
-        self.content.setSpacing(14)
-        upper = row(20)
+        self.content.setContentsMargins(5, 5, 5, 5)
+        self.content.setSpacing(5)
+        upper = row(5)
         player = QVBoxLayout()
         player.setContentsMargins(0, 0, 0, 0)
-        player.setSpacing(8)
+        player.setSpacing(0)
         self.viewer = Viewer()
         self.viewer.clicked.connect(self.toggle_play)
         self.viewer.fullscreen.connect(self.toggle_fullscreen)
@@ -96,20 +96,22 @@ class Window(QMainWindow):
     def _toolbar(self):
         top = QFrame()
         top.setObjectName("toolbar")
-        top.setFixedHeight(75)
+        top.setFixedHeight(47)
         layout = row(11)
-        layout.setContentsMargins(24, 0, 24, 0)
-        layout.addWidget(glyph("logo", size=36))
+        layout.setContentsMargins(12, 0, 12, 0)
+        layout.addWidget(glyph("logo", size=24))
         layout.addWidget(label("FrameWatch", "brand"))
         layout.addSpacing(9)
         layout.addWidget(divider(True))
         layout.addSpacing(8)
-        layout.addWidget(glyph("movie", size=18))
         self.filename = label("Нет записи", "file")
         layout.addWidget(self.filename)
-        self.demo_badge = label("Демо", "demo")
+        self.demo_badge = label("(пример)", "secondary")
         self.demo_badge.hide()
         layout.addWidget(self.demo_badge)
+        self.specs = label("", "duration")
+        layout.addSpacing(9)
+        layout.addWidget(self.specs)
         layout.addStretch()
         layout.addWidget(button("sliders", "", self.preferences, tip="Пороги обнаружения"))
         layout.addWidget(button("help", "", self.help, tip="Справка и демо (F1)"))
@@ -119,7 +121,7 @@ class Window(QMainWindow):
         )
         self.export_button = button(
             "download",
-            "Экспорт отчёта",
+            "Отчёт…",
             self.export,
             style="primary",
             tip="HTML, CSV, JSON (Ctrl+E)",
@@ -129,9 +131,11 @@ class Window(QMainWindow):
         return top
 
     def _controls(self):
-        panel = QWidget()
-        panel.setFixedHeight(51)
-        layout = row(6)
+        panel = QFrame()
+        panel.setObjectName("toolbar")
+        panel.setFixedHeight(46)
+        layout = row(4)
+        layout.setContentsMargins(8, 0, 9, 0)
         layout.addWidget(button("back", "", lambda: self.step(-1), tip="Предыдущий кадр (←)"))
         self.play = button(
             "play",
@@ -194,7 +198,7 @@ class Window(QMainWindow):
         if self.path:
             self.filename.setText(
                 self.filename.fontMetrics().elidedText(
-                    self.path.name, Qt.TextElideMode.ElideMiddle, max(130, self.width() - 837)
+                    self.path.name, Qt.TextElideMode.ElideMiddle, max(100, self.width() - 890)
                 )
             )
 
@@ -256,7 +260,7 @@ class Window(QMainWindow):
         self.demo_badge.setVisible(self.path == DEMO)
         self._adapt()
         v = self.video
-        self.viewer.metadata = f"{v.width} × {v.height}   ·   {decimal(v.fps)} FPS"
+        self.specs.setText(f"{v.width} × {v.height}   {decimal(v.fps)} кадр/с")
         self.viewer.image = QImage()
         self.duration.setText("/  " + format_time(v.duration))
         self.decoder = Decoder(self.path, self.video)
@@ -323,12 +327,12 @@ class Window(QMainWindow):
 
     def pause(self):
         self.timer.stop()
-        self.play.setIcon(icon("play", "#08211f"))
+        self.play.setIcon(icon("play", "#f3f2eb"))
 
     def _start(self):
         self.anchor = self.position
         self.started = monotonic()
-        self.play.setIcon(icon("pause", "#08211f"))
+        self.play.setIcon(icon("pause", "#f3f2eb"))
         self.timer.start()
 
     def toggle_play(self):
@@ -503,13 +507,13 @@ def configure(app: QApplication):
     app.setStyle("Fusion")
     palette = app.palette()
     for role, value in {
-        "Window": "#141921",
+        "Window": "#282828",
         "WindowText": "#edf3f9",
         "Text": "#edf3f9",
-        "Base": "#151b23",
-        "Button": "#1c2530",
+        "Base": "#202020",
+        "Button": "#383838",
         "ButtonText": "#edf3f9",
-        "Highlight": "#255047",
+        "Highlight": "#705731",
         "HighlightedText": "#ffffff",
         "PlaceholderText": SECONDARY,
     }.items():

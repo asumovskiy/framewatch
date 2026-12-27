@@ -289,7 +289,7 @@ def test_standalone_analysis_stays_offline_and_discards_video(page, clip, tmp_pa
 @pytest.mark.skipif(WINDOWS_WEBKIT, reason="Windows WebKit lacks a usable VP9 decoder")
 def test_webm_playback_when_mp4_is_unavailable(page, tmp_path):
     # Keep the real image assets and VP9 stream but make the preferred MP4 unreadable.
-    with ZipFile(ROOT / "dist/FrameWatch-0.2.0-demo.zip") as bundle:
+    with ZipFile(ROOT / "dist/FrameWatch-0.2.1-demo.zip") as bundle:
         for name in bundle.namelist():
             if not name.endswith(".mp4"):
                 bundle.extract(name, tmp_path)
@@ -343,7 +343,7 @@ def test_responsive_layout_and_native_dialogs(page):
 
 
 def test_archive_works_without_http_or_an_installed_application(page, tmp_path):
-    archive = ROOT / "dist/FrameWatch-0.2.0-demo.zip"
+    archive = ROOT / "dist/FrameWatch-0.2.1-demo.zip"
     with ZipFile(archive) as bundle:
         assert bundle.testzip() is None
         assert {f"FrameWatch/{p.name}" for p in SITE.iterdir()} == set(bundle.namelist())

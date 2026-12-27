@@ -1,7 +1,7 @@
 from collections import OrderedDict
 
 from PyQt6.QtCore import QRectF, QSize, Qt, QTimer, pyqtSignal
-from PyQt6.QtGui import QColor, QFont, QImage, QPainter, QPainterPath, QPen
+from PyQt6.QtGui import QColor, QFont, QImage, QPainter
 from PyQt6.QtWidgets import (
     QFrame,
     QListWidget,
@@ -17,7 +17,7 @@ from PyQt6.QtWidgets import (
 from ..detection import Event, Kind
 from ..media import Video
 from ..report import COLORS, LABELS, format_time, normal_time
-from .widgets import ACCENT, SECONDARY, WHITE, button, decimal, divider, glyph, icon, label, row
+from .widgets import ACCENT, SECONDARY, WHITE, button, decimal, divider, icon, label, row
 
 
 class EventDelegate(QStyledItemDelegate):
@@ -36,48 +36,39 @@ class EventDelegate(QStyledItemDelegate):
         painter.setRenderHints(
             QPainter.RenderHint.Antialiasing | QPainter.RenderHint.SmoothPixmapTransform
         )
-        rect = QRectF(option.rect).adjusted(1, 3, -1, -3)
+        rect = QRectF(option.rect)
         hover = option.state & QStyle.StateFlag.State_MouseOver
         selected = self.active == event
-        pen = QColor(color if selected else "#303944")
-        background = QColor(color if selected else ("#242e39" if hover else "#1b222c"))
+        if hover or selected:
+            painter.fillRect(rect, QColor("#414141" if selected else "#303030"))
         if selected:
-            background.setAlpha(24)
-            pen.setAlpha(165)
-        painter.setPen(QPen(pen, 1))
-        painter.setBrush(background)
-        painter.drawRoundedRect(rect, 10, 10)
+            painter.fillRect(QRectF(rect.x(), rect.y(), 3, rect.height()), color)
+        if option.state & QStyle.StateFlag.State_HasFocus:
+            painter.setPen(QColor(ACCENT))
+            painter.drawRect(rect.adjusted(1, 1, -1, -1))
+        painter.setPen(QColor("#3a3a3a"))
+        painter.drawLine(rect.bottomLeft(), rect.bottomRight())
         mid = rect.center().y()
-        height = min(54, rect.height() - 16)
-        thumb = QRectF(rect.left() + 10, mid - height / 2, round(height * 16 / 9), height)
-        shape = QPainterPath()
-        shape.addRoundedRect(thumb, 6, 6)
-        painter.save()
-        painter.setClipPath(shape)
-        painter.fillRect(thumb, QColor("#0c1016"))
+        height = min(60, rect.height() - 17)
+        thumb = QRectF(rect.left() + 14, mid - height / 2, round(height * 16 / 9), height)
+        painter.fillRect(thumb, QColor("#080808"))
         image = self.thumbs.get(event.middle)
         if image:
             size = image.size().scaled(thumb.size().toSize(), Qt.AspectRatioMode.KeepAspectRatio)
             target = QRectF(0, 0, size.width(), size.height())
             target.moveCenter(thumb.center())
             painter.drawImage(target, image)
-        painter.restore()
-        painter.setPen(QColor(255, 255, 255, 28))
-        painter.setBrush(Qt.BrushStyle.NoBrush)
-        painter.drawPath(shape)
-
         left = thumb.right() + 13
-        painter.setPen(Qt.PenStyle.NoPen)
-        painter.setBrush(color)
-        painter.drawEllipse(QRectF(left, mid - 15, 8, 8))
+        painter.fillRect(QRectF(left, mid - 17, 4, 13), color)
         font = QFont("Segoe UI")
         font.setPixelSize(15)
         font.setWeight(QFont.Weight.DemiBold)
         painter.setFont(font)
         painter.setPen(QColor(WHITE))
         painter.drawText(
-            QRectF(left + 15, mid - 23, 126, 23), Qt.AlignmentFlag.AlignVCenter, LABELS[event.kind]
+            QRectF(left + 11, mid - 23, 126, 23), Qt.AlignmentFlag.AlignVCenter, LABELS[event.kind]
         )
+        font.setFamily("Consolas")
         font.setPixelSize(13)
         font.setWeight(QFont.Weight.Normal)
         painter.setFont(font)
@@ -86,9 +77,6 @@ class EventDelegate(QStyledItemDelegate):
             QRectF(left, mid + 1, 200, 21),
             Qt.AlignmentFlag.AlignVCenter,
             f"{format_time(event.start)}   ·   {decimal(event.duration)} с",
-        )
-        icon("right", ACCENT if selected else SECONDARY).paint(
-            painter, int(rect.right()) - 30, int(mid) - 8, 16, 16
         )
         painter.restore()
 
@@ -143,7 +131,6 @@ class Summary(QWidget):
         base.setContentsMargins(18, 8, 18, 12)
         base.setSpacing(6)
         top = row(7)
-        top.addWidget(glyph("check", ACCENT, 17))
         top.addWidget(label("Без замечаний", "summaryTitle"))
         top.addStretch()
         self.score = label("", "score")
@@ -196,7 +183,7 @@ class EventPanel(QFrame):
         layout.setContentsMargins(0, 0, 0, 0)
         layout.setSpacing(0)
         header = row(9)
-        header.setContentsMargins(17, 13, 13, 9)
+        header.setContentsMargins(14, 7, 10, 7)
         header.addWidget(label("События", "panelTitle"))
         self.count = label("0", "count")
         header.addWidget(self.count)
@@ -213,8 +200,8 @@ class EventPanel(QFrame):
         self.filter_button.setMenu(menu)
         header.addWidget(self.filter_button)
         layout.addLayout(header)
+        layout.addWidget(divider())
         block = row(0)
-        block.setContentsMargins(12, 0, 12, 8)
         self.listing = EventList()
         self.listing.itemClicked.connect(self._select)
         self.listing.itemActivated.connect(self._select)
